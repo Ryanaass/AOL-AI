@@ -6,7 +6,7 @@ Proyek akhir mata kuliah Artificial Intelligence (supervised learning).
 
 ## Fitur
 
-- Decision tree buatan sendiri (entropy dan information gain, seperti ID3), tanpa scikit-learn atau library pihak ketiga.
+- Decision tree buatan sendiri (entropy dan information gain), tanpa scikit-learn atau library pihak ketiga.
 - Menu terminal: ringkasan dataset, latih model, demo skenario, dan UI.
 - UI web lokal di browser: geser lima isian, lihat tingkat distraksi, keyakinan model, jalur keputusan ("alasan model"), dan saran.
 - Evaluasi lengkap: akurasi, baseline, precision/recall/F1, confusion matrix, dan pentingnya fitur.
@@ -17,14 +17,12 @@ Proyek akhir mata kuliah Artificial Intelligence (supervised learning).
 ```
 .
 ├── distraction_tracker.py                              # program utama
-├── distraction_tracker_catatan.py                      # kode yang sama dengan catatan penjelasan per baris
 ├── ui_distraction_tracker.html                         # tampilan UI web
 ├── student_productivity_distraction_dataset_20000.csv  # dataset (Kaggle)
 ├── model_distraction_tracker.json                      # dibuat otomatis saat training
 └── aturan_pohon_distraction_tracker.txt                # dibuat otomatis saat training
 ```
 
-`distraction_tracker_catatan.py` isinya identik dengan `distraction_tracker.py`; bedanya hanya ditambah komentar yang menjelaskan kode, terutama bagian `entropi()` dan `build_tree()`. Cocok untuk belajar atau presentasi.
 
 ## Cara menjalankan
 

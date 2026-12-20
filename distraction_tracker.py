@@ -17,9 +17,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_DEFAULT = os.path.join(BASE_DIR, "student_productivity_distraction_dataset_20000.csv")
 MODEL_PATH = os.path.join(BASE_DIR, "model_distraction_tracker.json")
 RULES_PATH = os.path.join(BASE_DIR, "aturan_pohon_distraction_tracker.txt")
-# mode fokus hanya analisis, disimpan terpisah supaya tidak menimpa model utama
-MODEL_FOKUS_PATH = os.path.join(BASE_DIR, "model_fokus_analisis.json")
-RULES_FOKUS_PATH = os.path.join(BASE_DIR, "aturan_pohon_fokus_analisis.txt")
 UI_PATH = os.path.join(BASE_DIR, "ui_distraction_tracker.html")
 
 LABELS = ["rendah", "sedang", "tinggi"]
@@ -73,7 +70,7 @@ os.system("")  # biar warna jalan di cmd windows
 
 
 # data dan label
-def muat_data(csv_path, mode):
+def muat_data(csv_path):
     # baca csv, baris yang rusak dilewati
     if not os.path.exists(csv_path):
         print(f"[!] File dataset tidak ditemukan: {csv_path}")
@@ -81,7 +78,7 @@ def muat_data(csv_path, mode):
         print("    atau tunjuk lokasinya dengan --csv NAMA_FILE.csv")
         sys.exit(1)
 
-    butuh = list(FITUR_COLS) + (["focus_score"] if mode == "fokus" else [])
+    butuh = list(FITUR_COLS)
     rows, dilewati = [], 0
     with open(csv_path, newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
@@ -115,26 +112,19 @@ def skor_distraksi(nilai):
     return sum(BOBOT[c] * nilai[c] for c in BOBOT)
 
 
-def skor_label(row, mode):
-    # nilai yang dipakai untuk menentukan label
-    return skor_distraksi(row) if mode == "gabungan" else row["focus_score"]
-
-
-def hitung_ambang(rows, mode, batas=None):
+def hitung_ambang(rows, batas=None):
     # batas rendah/sedang/tinggi, defaultnya persentil 33% dan 67%
     if batas:
         return (float(batas[0]), float(batas[1]))
-    s = sorted(skor_label(r, mode) for r in rows)
+    s = sorted(skor_distraksi(r) for r in rows)
     n = len(s)
     return (round(s[n // 3], 2), round(s[(2 * n) // 3], 2))
 
 
-def beri_label(mode, skor, ambang):
+def beri_label(skor, ambang):
     a, b = ambang
-    if mode == "gabungan":         # skor makin besar = makin terdistraksi
-        return "rendah" if skor <= a else ("sedang" if skor <= b else "tinggi")
-    # mode fokus: skor fokus makin kecil = makin terdistraksi
-    return "tinggi" if skor <= a else ("sedang" if skor <= b else "rendah")
+    # skor makin besar = makin terdistraksi
+    return "rendah" if skor <= a else ("sedang" if skor <= b else "tinggi")
 
 
 def teks_rumus():
@@ -149,11 +139,9 @@ def teks_bobot_hiburan():
     return ", ".join(f"{NAMA_BOBOT[c]} {BOBOT[c]:g}x" for c in KOLOM_DISTRAKSI)
 
 
-def deskripsi_mode(mode, ambang):
+def deskripsi_label(ambang):
     a, b = ambang
-    if mode == "gabungan":
-        return f"{teks_rumus()}; rendah <= {a}, sedang <= {b}, tinggi > {b}"
-    return f"focus_score (dibalik): tinggi <= {a}, sedang <= {b}, rendah > {b}"
+    return f"{teks_rumus()}; rendah <= {a}, sedang <= {b}, tinggi > {b}"
 
 
 # decision tree (kriteria entropy / information gain)
@@ -235,7 +223,7 @@ def export_text(node, names, depth=0):
 # ringkasan dataset
 def info(csv_path):
     print(f"=== RINGKASAN DATASET ({NAMA_APP}) ===")
-    rows_all = muat_data(csv_path, "fokus")  # mode fokus supaya focus_score ikut terbaca
+    rows_all = muat_data(csv_path)
     for r in rows_all:
         r["hiburan_efektif"] = hiburan_efektif(r)
     print(f"File     : {os.path.basename(csv_path)}")
@@ -244,23 +232,20 @@ def info(csv_path):
     for col in FITUR_COLS + ["hiburan_efektif"]:
         v = [r[col] for r in rows_all]
         print(f"  {col:<22} {min(v):7.2f} / {sum(v) / len(v):7.2f} / {max(v):7.2f}")
-    v = [r["focus_score"] for r in rows_all]
-    print(f"  {'focus_score':<22} {min(v):7.2f} / {sum(v) / len(v):7.2f} / {max(v):7.2f}")
 
-    for mode in ("gabungan", "fokus"):
-        ambang = hitung_ambang(rows_all, mode)
-        lab = [beri_label(mode, skor_label(r, mode), ambang) for r in rows_all]
-        print(f"\n--- Definisi label '{mode}' ---")
-        print(f"  {deskripsi_mode(mode, ambang)}")
-        print("  Rata-rata fitur per kelas:")
-        print("  " + " " * 22 + "".join(l.rjust(9) for l in LABELS))
-        for col in FITUR_COLS + ["hiburan_efektif"]:
-            cells = []
-            for l in LABELS:
-                v = [r[col] for r, y in zip(rows_all, lab) if y == l]
-                cells.append(f"{sum(v) / len(v):9.2f}" if v else " " * 9)
-            print(f"  {col:<22}" + "".join(cells))
-        print(f"  {'jumlah baris':<22}" + "".join(f"{lab.count(l):9d}" for l in LABELS))
+    ambang = hitung_ambang(rows_all)
+    lab = [beri_label(skor_distraksi(r), ambang) for r in rows_all]
+    print("\n--- Definisi label ---")
+    print(f"  {deskripsi_label(ambang)}")
+    print("  Rata-rata fitur per kelas:")
+    print("  " + " " * 22 + "".join(l.rjust(9) for l in LABELS))
+    for col in FITUR_COLS + ["hiburan_efektif"]:
+        cells = []
+        for l in LABELS:
+            v = [r[col] for r, y in zip(rows_all, lab) if y == l]
+            cells.append(f"{sum(v) / len(v):9.2f}" if v else " " * 9)
+        print(f"  {col:<22}" + "".join(cells))
+    print(f"  {'jumlah baris':<22}" + "".join(f"{lab.count(l):9d}" for l in LABELS))
     print("\nCatatan: kalau rata-rata fitur hampir sama di ketiga kelas, fitur itu tidak")
     print("membedakan kelas. Pohon keputusan hanya bisa belajar dari fitur yang berbeda antar kelas.")
 
@@ -270,14 +255,13 @@ def akurasi(tree, data):
     return sum(1 for x, y in data if predict_vector(tree, x) == y) / len(data)
 
 
-def train_model(csv_path=CSV_DEFAULT, mode="gabungan", batas=None, max_depth=MAX_DEPTH_DEFAULT):
+def train_model(csv_path=CSV_DEFAULT, batas=None, max_depth=MAX_DEPTH_DEFAULT):
     print(f"[i] Memuat dataset: {os.path.basename(csv_path)}")
-    data = muat_data(csv_path, mode)
-    ambang = hitung_ambang(data, mode, batas)
-    print(f"[i] Mode label : {mode}")
-    print(f"[i] Definisi   : {deskripsi_mode(mode, ambang)}")
+    data = muat_data(csv_path)
+    ambang = hitung_ambang(data, batas)
+    print(f"[i] Definisi   : {deskripsi_label(ambang)}")
 
-    rows = [(fitur_model(r), beri_label(mode, skor_label(r, mode), ambang))
+    rows = [(fitur_model(r), beri_label(skor_distraksi(r), ambang))
             for r in data]
 
     print("\nDistribusi kelas:")
@@ -352,10 +336,9 @@ def train_model(csv_path=CSV_DEFAULT, mode="gabungan", batas=None, max_depth=MAX
     if acc < baseline + 0.05:
         print("[!] PERINGATAN: akurasi hampir sama dengan tebakan acak/baseline. Fitur yang dipakai")
         print("    nyaris tidak berhubungan dengan label, jadi model tidak benar-benar belajar pola.")
-    if mode == "gabungan":
-        print("[i] CATATAN: pada mode 'gabungan', label dibuat dari rumus skor distraksi yang memakai")
-        print("    kelima fitur. Akurasi menunjukkan seberapa baik pohon mendekati aturan pelabelan itu,")
-        print("    bukan bukti bahwa ia menebak distraksi nyata. Jelaskan ini di laporan.")
+    print("[i] CATATAN: label dibuat dari rumus skor distraksi yang memakai kelima fitur.")
+    print("    Akurasi menunjukkan seberapa baik pohon mendekati aturan pelabelan itu,")
+    print("    bukan bukti bahwa ia menebak distraksi nyata. Jelaskan ini di laporan.")
 
     teks = export_text(tree, FITUR_MODEL_COLS)
     print("\nAturan pohon keputusan:")
@@ -363,27 +346,21 @@ def train_model(csv_path=CSV_DEFAULT, mode="gabungan", batas=None, max_depth=MAX
 
     model = {
         "app": NAMA_APP, "kriteria": KRITERIA,
-        "features": FITUR_MODEL_COLS, "fitur_mentah": FITUR_COLS, "labels": LABELS, "mode": mode,
-        "ambang": list(ambang), "definisi": deskripsi_mode(mode, ambang),
-        "bobot": BOBOT if mode == "gabungan" else None,
+        "features": FITUR_MODEL_COLS, "fitur_mentah": FITUR_COLS, "labels": LABELS, "mode": "gabungan",
+        "ambang": list(ambang), "definisi": deskripsi_label(ambang),
+        "bobot": BOBOT,
         "dataset": os.path.basename(csv_path),
         "evaluasi": {"akurasi_uji": round(acc, 4), "akurasi_latih": round(acc_latih, 4),
                      "baseline": round(baseline, 4), "n_latih": len(train), "n_uji": len(test),
                      "kedalaman": max_depth},
         "tree": tree,
     }
-    if mode == "gabungan":
-        model_path, rules_path = MODEL_PATH, RULES_PATH
-    else:
-        model_path, rules_path = MODEL_FOKUS_PATH, RULES_FOKUS_PATH
-    with open(model_path, "w", encoding="utf-8") as fh:
+    with open(MODEL_PATH, "w", encoding="utf-8") as fh:
         json.dump(model, fh, indent=1)
-    with open(rules_path, "w", encoding="utf-8") as fh:
+    with open(RULES_PATH, "w", encoding="utf-8") as fh:
         fh.write(teks)
-    print(f"[✓] Model disimpan ke {os.path.basename(model_path)}")
-    print(f"[✓] Aturan pohon disimpan ke {os.path.basename(rules_path)}")
-    if mode != "gabungan":
-        print("[i] Model fokus hanya untuk analisis. Demo dan UI tetap memakai model utama (gabungan).")
+    print(f"[✓] Model disimpan ke {os.path.basename(MODEL_PATH)}")
+    print(f"[✓] Aturan pohon disimpan ke {os.path.basename(RULES_PATH)}")
     return model
 
 
@@ -460,9 +437,8 @@ def tampilkan_hasil(model, nilai):
     print(f"\n  Tingkat distraksi : {WARNA_ANSI[level]}{level.upper()}\033[0m "
           f"(keyakinan {100 * yakin:.0f}% dari {n} data latih di cabang ini)")
     print(f"  Hiburan efektif   : {hiburan_efektif(nilai):.1f} jam/hari ({teks_bobot_hiburan()})")
-    if model.get("mode") == "gabungan":
-        print(f"  Skor rumus        : {skor_distraksi(nilai):.1f} poin "
-              f"(rendah <= {model['ambang'][0]}, sedang <= {model['ambang'][1]})")
+    print(f"  Skor rumus        : {skor_distraksi(nilai):.1f} poin "
+          f"(rendah <= {model['ambang'][0]}, sedang <= {model['ambang'][1]})")
     print("  Jalur keputusan   :")
     for l in langkah:
         print(f"      - {teks_langkah(l)}")
@@ -638,10 +614,8 @@ def main():
     p.add_argument("command", nargs="?", choices=["info", "train", "demo", "ui"],
                    help="kosongkan untuk membuka menu")
     p.add_argument("--csv", default=CSV_DEFAULT, help="lokasi file CSV dataset Kaggle")
-    p.add_argument("--mode", choices=["gabungan", "fokus"], default="gabungan",
-                   help="definisi label (default: gabungan). fokus = analisis saja, disimpan terpisah")
     p.add_argument("--batas", nargs=2, type=float, metavar=("A", "B"),
-                   help="ambang skor tetap: skor <=A rendah, <=B sedang, selain itu tinggi (mode gabungan)")
+                   help="ambang skor tetap: skor <=A rendah, <=B sedang, selain itu tinggi")
     p.add_argument("--depth", type=int, default=MAX_DEPTH_DEFAULT, help="kedalaman maksimum pohon")
     a = p.parse_args()
 
@@ -651,7 +625,7 @@ def main():
     elif a.command == "info":
         info(csv_path)
     elif a.command == "train":
-        train_model(csv_path, a.mode, a.batas, a.depth)
+        train_model(csv_path, a.batas, a.depth)
     elif a.command == "demo":
         demo()
     elif a.command == "ui":

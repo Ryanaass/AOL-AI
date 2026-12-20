@@ -41,7 +41,7 @@ Menu yang muncul:
 |---|---|
 | 1 | Ringkasan dataset |
 | 2 | Latih model (jalankan pertama kali) |
-| 3 | Demo 7 skenario |
+| 3 | Demo skenario |
 | 4 | Buka UI di browser |
 | 0 | Keluar |
 
@@ -114,16 +114,3 @@ Confusion matrix (baris = aktual, kolom = prediksi):
 
 Tidak ada kesalahan langsung antara rendah dan tinggi; semua salah tebak melibatkan kelas "sedang". Hasil ini juga sudah dicocokkan dengan scikit-learn (`criterion="entropy"`, data dan split sama) dan angkanya sama, tetapi program ini tidak memakai scikit-learn.
 
-## Keterbatasan
-
-- **Label berasal dari rumus buatan sendiri.** Akurasi menunjukkan seberapa baik pohon mendekati aturan pelabelan itu, bukan bukti bahwa model menebak distraksi yang sebenarnya.
-- **Bobot rumus adalah asumsi**, bukan hasil pengukuran. Mengubah bobot akan mengubah labelnya.
-- **Dataset kemungkinan sintetis**: korelasi antar kolom hampir nol, dan rata-rata jam hiburan mentah (sekitar 10 jam per hari) tidak realistis.
-- Pada percobaan awal, pohon yang memprediksi skor fokus bawaan dataset hanya mencapai sekitar 33% (setara tebakan acak). Ini alasan tingkat distraksi didefinisikan lewat rumus berbobot.
-- Kedalaman pohon dibatasi 5 supaya tidak menghafal data latih; sebagian daun masih campur sehingga keyakinannya rendah (misalnya 53%).
-
-## Catatan teknis
-
-- UI berjalan di `127.0.0.1` dengan port acak dan token acak, jadi hanya bisa diakses dari komputer yang sama.
-- Untuk berhenti: tekan `Ctrl+C` di terminal atau tombol keluar di UI.
-- Model disimpan sebagai JSON, termasuk pohon dan hasil evaluasi, sehingga demo dan UI tidak perlu melatih ulang.

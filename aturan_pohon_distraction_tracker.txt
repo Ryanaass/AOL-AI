@@ -1,0 +1,91 @@
+|--- hiburan_efektif <= 8.31
+|   |--- hiburan_efektif <= 5.812
+|   |   |--- study_hours_per_day <= 4.115
+|   |   |   |--- phone_usage_hours <= 6.645
+|   |   |   |   |--- hiburan_efektif <= 5.133
+|   |   |   |   |   |--- kelas: rendah  (n=476; rendah=475, sedang=1, tinggi=0)
+|   |   |   |   |--- hiburan_efektif >  5.133
+|   |   |   |   |   |--- kelas: rendah  (n=178; rendah=149, sedang=29, tinggi=0)
+|   |   |   |--- phone_usage_hours >  6.645
+|   |   |   |   |--- hiburan_efektif <= 4.765
+|   |   |   |   |   |--- kelas: rendah  (n=313; rendah=272, sedang=41, tinggi=0)
+|   |   |   |   |--- hiburan_efektif >  4.765
+|   |   |   |   |   |--- kelas: sedang  (n=218; rendah=40, sedang=178, tinggi=0)
+|   |   |--- study_hours_per_day >  4.115
+|   |   |   |--- phone_usage_hours <= 10.825
+|   |   |   |   |--- kelas: rendah  (n=1803; rendah=1803, sedang=0, tinggi=0)
+|   |   |   |--- phone_usage_hours >  10.825
+|   |   |   |   |--- hiburan_efektif <= 4.433
+|   |   |   |   |   |--- kelas: rendah  (n=96; rendah=96, sedang=0, tinggi=0)
+|   |   |   |   |--- hiburan_efektif >  4.433
+|   |   |   |   |   |--- kelas: rendah  (n=80; rendah=74, sedang=6, tinggi=0)
+|   |--- hiburan_efektif >  5.812
+|   |   |--- study_hours_per_day <= 5.195
+|   |   |   |--- phone_usage_hours <= 6.875
+|   |   |   |   |--- hiburan_efektif <= 7.043
+|   |   |   |   |   |--- kelas: sedang  (n=556; rendah=264, sedang=292, tinggi=0)
+|   |   |   |   |--- hiburan_efektif >  7.043
+|   |   |   |   |   |--- kelas: sedang  (n=718; rendah=49, sedang=657, tinggi=12)
+|   |   |   |--- phone_usage_hours >  6.875
+|   |   |   |   |--- study_hours_per_day <= 2.465
+|   |   |   |   |   |--- kelas: sedang  (n=401; rendah=0, sedang=222, tinggi=179)
+|   |   |   |   |--- study_hours_per_day >  2.465
+|   |   |   |   |   |--- kelas: sedang  (n=572; rendah=13, sedang=527, tinggi=32)
+|   |   |--- study_hours_per_day >  5.195
+|   |   |   |--- phone_usage_hours <= 7.455
+|   |   |   |   |--- study_hours_per_day <= 7.005
+|   |   |   |   |   |--- kelas: rendah  (n=522; rendah=425, sedang=97, tinggi=0)
+|   |   |   |   |--- study_hours_per_day >  7.005
+|   |   |   |   |   |--- kelas: rendah  (n=833; rendah=827, sedang=6, tinggi=0)
+|   |   |   |--- phone_usage_hours >  7.455
+|   |   |   |   |--- hiburan_efektif <= 7.525
+|   |   |   |   |   |--- kelas: rendah  (n=608; rendah=469, sedang=139, tinggi=0)
+|   |   |   |   |--- hiburan_efektif >  7.525
+|   |   |   |   |   |--- kelas: sedang  (n=346; rendah=56, sedang=290, tinggi=0)
+|--- hiburan_efektif >  8.31
+|   |--- hiburan_efektif <= 10.438
+|   |   |--- study_hours_per_day <= 5.15
+|   |   |   |--- phone_usage_hours <= 5.355
+|   |   |   |   |--- study_hours_per_day <= 2.795
+|   |   |   |   |   |--- kelas: tinggi  (n=434; rendah=0, sedang=160, tinggi=274)
+|   |   |   |   |--- study_hours_per_day >  2.795
+|   |   |   |   |   |--- kelas: sedang  (n=471; rendah=0, sedang=404, tinggi=67)
+|   |   |   |--- phone_usage_hours >  5.355
+|   |   |   |   |--- study_hours_per_day <= 3.295
+|   |   |   |   |   |--- kelas: tinggi  (n=665; rendah=0, sedang=15, tinggi=650)
+|   |   |   |   |--- study_hours_per_day >  3.295
+|   |   |   |   |   |--- kelas: tinggi  (n=436; rendah=0, sedang=145, tinggi=291)
+|   |   |--- study_hours_per_day >  5.15
+|   |   |   |--- phone_usage_hours <= 6.135
+|   |   |   |   |--- study_hours_per_day <= 7.885
+|   |   |   |   |   |--- kelas: sedang  (n=568; rendah=54, sedang=513, tinggi=1)
+|   |   |   |   |--- study_hours_per_day >  7.885
+|   |   |   |   |   |--- kelas: rendah  (n=391; rendah=225, sedang=166, tinggi=0)
+|   |   |   |--- phone_usage_hours >  6.135
+|   |   |   |   |--- study_hours_per_day <= 7.225
+|   |   |   |   |   |--- kelas: sedang  (n=441; rendah=0, sedang=314, tinggi=127)
+|   |   |   |   |--- study_hours_per_day >  7.225
+|   |   |   |   |   |--- kelas: sedang  (n=568; rendah=24, sedang=532, tinggi=12)
+|   |--- hiburan_efektif >  10.438
+|   |   |--- study_hours_per_day <= 6.295
+|   |   |   |--- phone_usage_hours <= 2.885
+|   |   |   |   |--- study_hours_per_day <= 4.865
+|   |   |   |   |   |--- kelas: tinggi  (n=396; rendah=0, sedang=4, tinggi=392)
+|   |   |   |   |--- study_hours_per_day >  4.865
+|   |   |   |   |   |--- kelas: tinggi  (n=123; rendah=0, sedang=37, tinggi=86)
+|   |   |   |--- phone_usage_hours >  2.885
+|   |   |   |   |--- phone_usage_hours <= 4.105
+|   |   |   |   |   |--- kelas: tinggi  (n=293; rendah=0, sedang=4, tinggi=289)
+|   |   |   |   |--- phone_usage_hours >  4.105
+|   |   |   |   |   |--- kelas: tinggi  (n=1802; rendah=0, sedang=0, tinggi=1802)
+|   |   |--- study_hours_per_day >  6.295
+|   |   |   |--- hiburan_efektif <= 12.53
+|   |   |   |   |--- phone_usage_hours <= 6.515
+|   |   |   |   |   |--- kelas: sedang  (n=580; rendah=0, sedang=457, tinggi=123)
+|   |   |   |   |--- phone_usage_hours >  6.515
+|   |   |   |   |   |--- kelas: tinggi  (n=484; rendah=0, sedang=117, tinggi=367)
+|   |   |   |--- hiburan_efektif >  12.53
+|   |   |   |   |--- phone_usage_hours <= 2.64
+|   |   |   |   |   |--- kelas: tinggi  (n=117; rendah=0, sedang=26, tinggi=91)
+|   |   |   |   |--- phone_usage_hours >  2.64
+|   |   |   |   |   |--- kelas: tinggi  (n=511; rendah=0, sedang=2, tinggi=509)
